@@ -67,6 +67,7 @@ async function EditPostGate({ params }: PageProps) {
         title: post.title,
         excerpt: post.excerpt,
         content: post.content,
+        contentFormat: post.contentFormat,
         status: post.status,
       }}
     />

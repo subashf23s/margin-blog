@@ -14,6 +14,7 @@ const base: PostRecord = {
   title: "A post",
   excerpt: "Short summary",
   content: "Body text",
+  contentFormat: "text",
   status: "PUBLISHED",
   authorId: "user-1",
   authorName: "Ada",
@@ -83,5 +84,18 @@ test("malformed items fail loudly instead of returning empty data", () => {
   assert.throws(
     () => fromPostItem({ ...toPostItem(base), status: "ARCHIVED" }),
     /invalid "status"/,
+  );
+});
+
+test("items written before rich text default to the text format", () => {
+  const item = toPostItem(base) as unknown as Record<string, unknown>;
+  delete item.contentFormat;
+  assert.equal(fromPostItem(item).contentFormat, "text");
+});
+
+test("malformed content formats are rejected", () => {
+  assert.throws(
+    () => fromPostItem({ ...toPostItem(base), contentFormat: "markdown" }),
+    /invalid "contentFormat"/,
   );
 });

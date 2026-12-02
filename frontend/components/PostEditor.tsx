@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { savePostAction } from "@/actions/posts";
-import type { EditorState, PostStatus } from "@/lib/types";
+import RichTextEditor from "@/components/editor/RichTextEditor";
+import { plainTextToHtml } from "@/lib/content-html";
+import type { ContentFormat, EditorState, PostStatus } from "@/lib/types";
 
 export interface EditorInitial {
   slug: string;
   title: string;
   excerpt: string;
   content: string;
+  contentFormat: ContentFormat;
   status: PostStatus;
 }
 
@@ -25,6 +28,13 @@ export default function PostEditor({ mode, initial }: Props) {
   );
 
   const wasPublished = initial?.status === "PUBLISHED";
+  const [content, setContent] = useState(() =>
+    initial
+      ? initial.contentFormat === "html"
+        ? initial.content
+        : plainTextToHtml(initial.content)
+      : "",
+  );
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
@@ -59,7 +69,7 @@ export default function PostEditor({ mode, initial }: Props) {
               required
               maxLength={200}
               placeholder="A title that earns the click"
-              className="mt-2 w-full border-0 border-b border-rule bg-transparent pb-3 font-display text-3xl leading-tight tracking-[-0.02em] placeholder:text-muted/50 focus:border-rust focus:outline-none sm:text-4xl"
+              className="mt-2 w-full border-0 border-b border-rule bg-transparent pb-3 font-display text-3xl leading-tight tracking-[-0.02em] placeholder:text-muted focus:border-rust focus:outline-none sm:text-4xl"
             />
           </label>
 
@@ -77,21 +87,12 @@ export default function PostEditor({ mode, initial }: Props) {
             />
           </label>
 
-          <label className="block">
+          <div className="block">
             <span className="eyebrow text-muted">Essay</span>
-            <textarea
-              name="content"
-              defaultValue={initial?.content}
-              required
-              rows={20}
-              placeholder="Write the first sentence badly. Fix it later."
-              className="mt-2 w-full resize-y border border-rule bg-paper-raised px-4 py-4 font-display text-lg leading-relaxed text-ink placeholder:text-muted focus:border-rust focus:outline-none"
-            />
-            <span className="mt-2 block text-xs leading-relaxed text-muted">
-              Light markdown is supported: <code>## Heading</code>,{" "}
-              <code>&gt; quote</code>, <code>- list</code>, <code>1. list</code>.
-            </span>
-          </label>
+            <div className="mt-2">
+              <RichTextEditor initialHtml={content} onChange={setContent} />
+            </div>
+          </div>
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-8 lg:self-start">
@@ -135,6 +136,8 @@ export default function PostEditor({ mode, initial }: Props) {
         </aside>
 
         <input type="hidden" name="slug" value={initial?.slug ?? ""} />
+        <input type="hidden" name="content" value={content} />
+        <input type="hidden" name="contentFormat" value="html" />
       </form>
     </div>
   );

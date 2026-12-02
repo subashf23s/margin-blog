@@ -18,6 +18,7 @@ export interface PostItem {
   title: string;
   excerpt: string;
   content: string;
+  contentFormat?: PostRecord["contentFormat"];
   status: PostRecord["status"];
   authorId: string;
   authorName: string;
@@ -35,6 +36,7 @@ export function toPostItem(post: PostRecord): PostItem {
     title: post.title,
     excerpt: post.excerpt,
     content: post.content,
+    contentFormat: post.contentFormat,
     status: post.status,
     authorId: post.authorId,
     authorName: post.authorName,
@@ -71,11 +73,18 @@ export function fromPostItem(item: Record<string, unknown>): PostRecord {
     throw new Error('Post item has an invalid "publishedAt"');
   }
 
+  // Posts written before rich text shipped have no contentFormat.
+  const format = item.contentFormat ?? "text";
+  if (format !== "text" && format !== "html") {
+    throw new Error('Post item has an invalid "contentFormat"');
+  }
+
   return {
     slug: stringField(item, "slug"),
     title: stringField(item, "title"),
     excerpt: stringField(item, "excerpt"),
     content: stringField(item, "content"),
+    contentFormat: format,
     status,
     authorId: stringField(item, "authorId"),
     authorName: stringField(item, "authorName"),
@@ -130,7 +139,11 @@ export function toSummary(post: PostRecord): PostSummary {
 }
 
 export function toPublicPost(post: PostRecord): PublicPost {
-  return { ...toSummary(post), content: post.content };
+  return {
+    ...toSummary(post),
+    content: post.content,
+    contentFormat: post.contentFormat,
+  };
 }
 
 export function toOwnPost(post: PostRecord): OwnPost {

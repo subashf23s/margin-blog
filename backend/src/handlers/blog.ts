@@ -10,6 +10,7 @@ import {
 } from "../lib/posts.ts";
 import { json, noContent, publicJson } from "../lib/response.ts";
 import type { AuthUser } from "../types/index.ts";
+import { createUpload, parseUploadInput } from "../lib/images.ts";
 import { parseCreateInput, parseLimit, parseUpdateInput } from "../lib/validation.ts";
 
 interface JwtAuthorizer {
@@ -109,6 +110,13 @@ async function readMine(event: HttpEvent) {
   return json(200, { post });
 }
 
+async function createUploadSlot(event: HttpEvent) {
+  const user = requireUser(event);
+  const input = parseUploadInput(parseBody(event));
+  const upload = await createUpload(user.userId, input);
+  return json(201, { upload });
+}
+
 export async function handler(event: HttpEvent) {
   try {
     switch (event.routeKey) {
@@ -128,6 +136,8 @@ export async function handler(event: HttpEvent) {
         return await listMine(event);
       case "GET /me/posts/{slug}":
         return await readMine(event);
+      case "POST /uploads":
+        return await createUploadSlot(event);
       default:
         return json(404, { error: { code: "NOT_FOUND", message: "Route not found" } });
     }

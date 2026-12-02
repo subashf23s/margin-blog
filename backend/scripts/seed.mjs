@@ -139,6 +139,7 @@ for (const post of posts) {
     GSI2PK: `AUTHOR#${AUTHOR_ID}`,
     GSI2SK: `${post.createdAt}#${post.slug}`,
     ...post,
+    contentFormat: "text",
     status: "PUBLISHED",
     authorId: AUTHOR_ID,
     authorName: AUTHOR_NAME,

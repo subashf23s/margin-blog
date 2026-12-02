@@ -63,12 +63,12 @@ async function Article({ params }: PageProps) {
         <div className="mt-6 flex flex-wrap items-center gap-3 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted">
           <span>{post.authorName}</span>
           <span aria-hidden="true">·</span>
-          <span>{readingTime(post.content)}</span>
+          <span>{readingTime(post.content, post.contentFormat)}</span>
         </div>
       </header>
 
       <div className="mt-10">
-        <PostBody content={post.content} />
+        <PostBody content={post.content} contentFormat={post.contentFormat} />
       </div>
 
       <footer className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6">

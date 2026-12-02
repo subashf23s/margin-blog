@@ -4,7 +4,13 @@ import { parseCreateInput, parseLimit, parseUpdateInput } from "../src/lib/valid
 
 test("create input defaults to a draft and trims fields", () => {
   const input = parseCreateInput({ title: "  Hello  ", content: "  Body  " });
-  assert.deepEqual(input, { title: "Hello", content: "Body", excerpt: undefined, status: "DRAFT" });
+  assert.deepEqual(input, {
+    title: "Hello",
+    content: "Body",
+    contentFormat: "text",
+    excerpt: undefined,
+    status: "DRAFT",
+  });
 });
 
 test("create input accepts an explicit published status", () => {
@@ -47,4 +53,20 @@ test("limit is bounded", () => {
   assert.throws(() => parseLimit("0"), /between 1 and 50/);
   assert.throws(() => parseLimit("51"), /between 1 and 50/);
   assert.throws(() => parseLimit("2.5"), /between 1 and 50/);
+});
+
+test("content format is explicit and constrained", () => {
+  assert.equal(parseCreateInput({ title: "Hi", content: "<p>x</p>" }).contentFormat, "text");
+  assert.equal(
+    parseCreateInput({ title: "Hi", content: "<p>x</p>", contentFormat: "html" }).contentFormat,
+    "html",
+  );
+  assert.throws(
+    () => parseCreateInput({ title: "Hi", content: "x", contentFormat: "markdown" }),
+    /contentFormat must be text or html/,
+  );
+  assert.throws(
+    () => parseUpdateInput({ contentFormat: "html" }),
+    /contentFormat requires content/,
+  );
 });

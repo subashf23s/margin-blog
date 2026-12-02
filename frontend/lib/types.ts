@@ -1,5 +1,7 @@
 export type PostStatus = "DRAFT" | "PUBLISHED";
 
+export type ContentFormat = "text" | "html";
+
 export interface PostSummary {
   slug: string;
   title: string;
@@ -11,6 +13,7 @@ export interface PostSummary {
 
 export interface PublicPost extends PostSummary {
   content: string;
+  contentFormat: ContentFormat;
 }
 
 export interface OwnPostSummary extends PostSummary {
@@ -37,4 +40,13 @@ export interface Session {
 
 export interface EditorState {
   error?: string;
+}
+
+export interface UploadSlot {
+  url: string;
+  fields: Record<string, string>;
+  key: string;
+  publicUrl: string;
+  maxBytes: number;
+  expiresIn: number;
 }

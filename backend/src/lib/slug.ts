@@ -16,16 +16,3 @@ export function slugify(input: string): string {
 export function slugSuffix(): string {
   return Math.random().toString(36).slice(2, 6);
 }
-
-export function excerptFromContent(content: string, maxLength = 200): string {
-  const plain = content
-    .replace(/^#{1,6}\s+/gm, "")
-    .replace(/^>\s?/gm, "")
-    .replace(/^[-*]\s+/gm, "")
-    .replace(/[*_`]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (plain.length <= maxLength) return plain;
-  return `${plain.slice(0, maxLength).replace(/\s+\S*$/, "")}…`;
-}

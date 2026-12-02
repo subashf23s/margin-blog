@@ -1,3 +1,5 @@
+import type { ContentFormat } from "@/lib/types";
+
 type BlockType = "p" | "h2" | "h3" | "quote" | "ul" | "ol";
 
 interface Block {
@@ -59,7 +61,24 @@ export function parseBlocks(content: string): Block[] {
   return blocks;
 }
 
-export default function PostBody({ content }: { content: string }) {
+export default function PostBody({
+  content,
+  contentFormat = "text",
+}: {
+  content: string;
+  contentFormat?: ContentFormat;
+}) {
+  if (contentFormat === "html") {
+    // Stored HTML is sanitized by the API on write (tags, schemes, and image
+    // hosts are allowlisted), so it is safe to render as trusted markup.
+    return (
+      <div
+        className="article-body"
+        dangerouslySetInnerHTML={{ __html: content }}
+      />
+    );
+  }
+
   const blocks = parseBlocks(content);
 
   return (

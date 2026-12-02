@@ -1,10 +1,12 @@
 import type {
+  ContentFormat,
   OwnPost,
   OwnPostSummary,
   PostList,
   PostStatus,
   PostSummary,
   PublicPost,
+  UploadSlot,
 } from "./types";
 
 const TIMEOUT_MS = 10_000;
@@ -114,6 +116,7 @@ export interface SavePostInput {
   title: string;
   excerpt?: string;
   content: string;
+  contentFormat: ContentFormat;
   status: PostStatus;
 }
 
@@ -144,4 +147,22 @@ export async function removePost(token: string, slug: string): Promise<void> {
     method: "DELETE",
     token,
   });
+}
+
+export interface UploadRequest {
+  filename: string;
+  contentType: string;
+  size: number;
+}
+
+export async function createUploadSlot(
+  token: string,
+  input: UploadRequest,
+): Promise<UploadSlot> {
+  const result = await request<{ upload: UploadSlot }>("/uploads", {
+    method: "POST",
+    token,
+    body: input,
+  });
+  return result.upload;
 }

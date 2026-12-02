@@ -7,8 +7,14 @@ AWS SAM app: HTTP API, one Lambda, DynamoDB single table, Cognito JWT authorizer
   with `frontend/lib/api.ts`.
 - `src/lib/dynamo.ts` owns clients, table name, keys, and index names.
 - `src/lib/posts.ts` owns access patterns and conditional writes.
+- `src/lib/sanitize.ts` is the HTML security boundary. It allowlists editorial
+  tags and schemes and rejects images not hosted on the stack's CloudFront
+  distribution. Never store editor HTML without it.
+- `src/lib/images.ts` validates upload requests and signs S3 POSTs. Allowed
+  types are JPEG/PNG/WebP/AVIF/GIF, max 5 MB; keys are scoped to the author.
 - Post id is the slug: `POST#<slug>` / `#METADATA`. Drafts never get
   `GSI1PK`/`GSI1SK`, so they stay out of the public feed index.
+- Legacy posts may omit `contentFormat`; readers must default it to `text`.
 - Validate input in `src/lib/validation.ts`; return errors with `AppError` and
   the helpers in `src/lib/response.ts`.
 - Never log tokens or sensitive payloads.

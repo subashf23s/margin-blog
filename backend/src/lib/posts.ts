@@ -26,7 +26,9 @@ import {
   toPublicPost,
   toSummaryFromItem,
 } from "./mapping.ts";
-import { excerptFromContent, slugify, slugSuffix } from "./slug.ts";
+import { excerptFromContent, hasRenderableContent } from "./content.ts";
+import { sanitizePostHtml } from "./sanitize.ts";
+import { slugify, slugSuffix } from "./slug.ts";
 import type { CreatePostInput, UpdatePostInput } from "./validation.ts";
 
 const SUMMARY_PROJECTION =
@@ -131,14 +133,22 @@ export async function createPost(input: CreatePostInput, user: AuthUser): Promis
   const now = new Date().toISOString();
   const baseSlug = slugify(input.title);
   const publishedAt = input.status === "PUBLISHED" ? now : null;
+  const content = input.contentFormat === "html" ? sanitizePostHtml(input.content) : input.content;
+
+  if (!hasRenderableContent(content, input.contentFormat)) {
+    throw badRequest("content has no readable text or images");
+  }
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const slug = attempt === 0 ? baseSlug : `${baseSlug}-${slugSuffix()}`;
     const post: PostRecord = {
       slug,
       title: input.title,
-      excerpt: input.excerpt || excerptFromContent(input.content),
-      content: input.content,
+      excerpt:
+        input.excerpt ||
+        excerptFromContent(content, input.contentFormat),
+      content,
+      contentFormat: input.contentFormat,
       status: input.status,
       authorId: user.userId,
       authorName: user.name,
@@ -176,6 +186,18 @@ export async function updatePost(
 
   const now = new Date().toISOString();
   const status = input.status ?? existing.status;
+  const contentFormat = input.contentFormat ?? existing.contentFormat;
+  const content =
+    input.content === undefined
+      ? existing.content
+      : contentFormat === "html"
+        ? sanitizePostHtml(input.content)
+        : input.content;
+
+  if (input.content !== undefined && !hasRenderableContent(content, contentFormat)) {
+    throw badRequest("content has no readable text or images");
+  }
+
   let publishedAt = existing.publishedAt;
 
   if (status === "PUBLISHED" && !publishedAt) publishedAt = now;
@@ -184,8 +206,13 @@ export async function updatePost(
   const next: PostRecord = {
     ...existing,
     title: input.title ?? existing.title,
-    content: input.content ?? existing.content,
-    excerpt: input.excerpt ?? existing.excerpt,
+    content,
+    contentFormat,
+    excerpt:
+      input.excerpt ||
+      (input.content !== undefined
+        ? excerptFromContent(content, contentFormat)
+        : existing.excerpt),
     status,
     publishedAt,
     updatedAt: now,

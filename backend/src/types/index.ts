@@ -1,11 +1,14 @@
 export type PostStatus = "DRAFT" | "PUBLISHED";
 
+export type ContentFormat = "text" | "html";
+
 /** A blog post as stored in DynamoDB (single-table design). */
 export interface PostRecord {
   slug: string;
   title: string;
   excerpt: string;
   content: string;
+  contentFormat: ContentFormat;
   status: PostStatus;
   authorId: string;
   authorName: string;
@@ -34,6 +37,7 @@ export interface PostSummary {
 /** Shape returned by public detail endpoints. */
 export interface PublicPost extends PostSummary {
   content: string;
+  contentFormat: ContentFormat;
 }
 
 /** Lightweight row used in the author's dashboard. */

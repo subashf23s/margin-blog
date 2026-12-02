@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { excerptFromContent, slugify } from "../src/lib/slug.ts";
+import { excerptFromContent } from "../src/lib/content.ts";
+import { slugify } from "../src/lib/slug.ts";
 
 test("slugify normalizes titles into URL-safe slugs", () => {
   assert.equal(slugify("The Quiet Case for a Slower Web"), "the-quiet-case-for-a-slower-web");
@@ -26,7 +27,7 @@ test("excerptFromContent strips light markdown and collapses whitespace", () => 
 });
 
 test("excerptFromContent truncates on a word boundary", () => {
-  const excerpt = excerptFromContent("word ".repeat(100), 20);
+  const excerpt = excerptFromContent("word ".repeat(100), "text", 20);
   assert.ok(excerpt.length <= 21, `unexpected length ${excerpt.length}`);
   assert.ok(excerpt.endsWith("…"));
   assert.ok(!excerpt.includes("  "));

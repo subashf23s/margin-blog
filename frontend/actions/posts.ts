@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createPost, removePost, updatePost, ApiError } from "@/lib/api";
 import { getSession, getToken } from "@/lib/auth";
+import { htmlHasContent } from "@/lib/content-html";
 import type { EditorState } from "@/lib/types";
 
 function field(formData: FormData, name: string): string {
@@ -26,19 +27,23 @@ export async function savePostAction(
   const excerpt = field(formData, "excerpt");
   const slug = field(formData, "slug");
   const status = formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
+  const contentFormat = formData.get("contentFormat") === "html" ? "html" : "text";
 
   if (!title) return { error: "Give the essay a title." };
-  if (!content) return { error: "The essay needs some words before it can be saved." };
+  if (contentFormat === "html" ? !htmlHasContent(content) : !content) {
+    return { error: "The essay needs some words or an image before it can be saved." };
+  }
   if (excerpt.length > 300) return { error: "Keep the excerpt under 300 characters." };
 
   let saved;
   try {
     saved = slug
-      ? await updatePost(token, slug, { title, excerpt, content, status })
+      ? await updatePost(token, slug, { title, excerpt, content, contentFormat, status })
       : await createPost(token, {
           title,
           excerpt: excerpt || undefined,
           content,
+          contentFormat,
           status,
         });
   } catch (error) {
