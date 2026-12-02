@@ -1,0 +1,16 @@
+{
+  "name": "margin-blog",
+  "private": true,
+  "description": "Margin - an editorial blog with a Next.js frontend and an AWS SAM backend",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint && npm --prefix backend run lint",
+    "backend:install": "npm --prefix backend install",
+    "backend:build": "npm --prefix backend run build",
+    "backend:test": "npm --prefix backend test",
+    "backend:validate": "cd backend && sam validate --lint",
+    "backend:seed": "npm --prefix backend run seed",
+    "verify": "npm --prefix backend run lint && npm --prefix backend test && npm --prefix backend run build && npm --prefix frontend run lint && npm --prefix frontend run build"
+  }
+}
