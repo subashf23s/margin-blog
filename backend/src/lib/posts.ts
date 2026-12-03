@@ -32,7 +32,24 @@ import { slugify, slugSuffix } from "./slug.ts";
 import type { CreatePostInput, UpdatePostInput } from "./validation.ts";
 
 const SUMMARY_PROJECTION =
-  "slug, title, excerpt, authorName, publishedAt, updatedAt, createdAt, status";
+  "#slug, #title, #excerpt, #authorName, #publishedAt, #updatedAt, #createdAt, #status";
+
+/**
+ * `status` is a DynamoDB reserved word, so projected attributes are aliased
+ * rather than embedded directly in the expression.
+ */
+const SUMMARY_ATTRIBUTE_NAMES: Record<string, string> = {
+  "#slug": "slug",
+  "#title": "title",
+  "#excerpt": "excerpt",
+  "#authorName": "authorName",
+  "#publishedAt": "publishedAt",
+  "#updatedAt": "updatedAt",
+  "#createdAt": "createdAt",
+  "#status": "status",
+};
+
+export { SUMMARY_ATTRIBUTE_NAMES, SUMMARY_PROJECTION };
 
 async function queryFeed(
   input: Omit<QueryCommandInput, "TableName">,
@@ -93,6 +110,7 @@ export async function listPublishedPosts(
       IndexName: STATUS_INDEX,
       KeyConditionExpression: "GSI1PK = :status",
       ExpressionAttributeValues: { ":status": Keys.publishedStatus },
+      ExpressionAttributeNames: SUMMARY_ATTRIBUTE_NAMES,
       ScanIndexForward: false,
       Limit: limit,
       ProjectionExpression: SUMMARY_PROJECTION,
@@ -116,6 +134,7 @@ export async function listAuthorPosts(
       IndexName: AUTHOR_INDEX,
       KeyConditionExpression: "GSI2PK = :author",
       ExpressionAttributeValues: { ":author": Keys.author(authorId) },
+      ExpressionAttributeNames: SUMMARY_ATTRIBUTE_NAMES,
       ScanIndexForward: false,
       Limit: limit,
       ProjectionExpression: SUMMARY_PROJECTION,
